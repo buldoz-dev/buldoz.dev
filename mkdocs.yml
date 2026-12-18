@@ -1,0 +1,136 @@
+site_name: Buldoz
+site_url: https://buldoz.dev/
+site_description: >-
+  Buldoz, a fast infrastructure-as-code engine: Python programs, three-way
+  diff, inventory-driven observation, state rebuildable from cloud tags.
+repo_url: https://github.com/buldoz-dev/buldoz
+repo_name: buldoz-dev/buldoz
+# Pages are edited in this site's repository; generated pages set their own
+# link (scripts/gen_pages.py).
+edit_uri: https://github.com/buldoz-dev/buldoz.dev/edit/main/docs/
+copyright: Buldoz is open source, Apache-2.0.
+
+theme:
+  name: material
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: amber
+      accent: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: amber
+      accent: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - scripts/gen_pages.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # GitHub-compatible anchors: the specifications are copied with their links
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Install: getting-started/install.md
+      - First stack, no cloud: getting-started/first-stack.md
+      - Deploy to AWS: getting-started/aws.md
+      - Stacks and state stores: getting-started/stacks-and-stores.md
+  - Concepts:
+      - concepts/index.md
+      - The IR: concepts/ir.md
+      - Stacks and ownership: concepts/ownership.md
+      - Three-way diff and drift: concepts/drift.md
+      - State, journal, recover: concepts/state.md
+      - Plans: concepts/plans.md
+      - Secrets: concepts/secrets.md
+      - Lookups and the lock file: concepts/lock-file.md
+      - Values from other stacks: concepts/stack-references.md
+      - Moves: concepts/moves.md
+      - Providers: concepts/providers.md
+  - Guides:
+      - guides/index.md
+      - Python SDK: guides/python-sdk.md
+      - Coming from Pulumi: guides/from-pulumi.md
+      - AWS provider: guides/aws.md
+      - Terraform providers: guides/terraform-providers.md
+      - CI/CD: guides/ci.md
+  - Reference:
+      - reference/index.md
+      - CLI: reference/cli.md
+      - buldoz.toml: reference/configuration.md
+      - AWS types: reference/aws-types.md
+      - Specifications:
+          - reference/specs/index.md
+          - 01 IR: reference/specs/01-ir.md
+          - 02 Registry: reference/specs/02-registry.md
+          - 03 State: reference/specs/03-state.md
+          - 04 State store: reference/specs/04-state-store.md
+          - 05 Backend: reference/specs/05-backend.md
+          - 06 Synth RPC: reference/specs/06-synth-rpc.md
+          - 07 Conformance: reference/specs/07-conformance.md
+          - 08 Plan: reference/specs/08-plan.md
+          - 09 Drift: reference/specs/09-drift.md
+          - 10 Credentials: reference/specs/10-credentials.md
+          - 11 Registry format: reference/specs/11-registry-format.md
+          - 12 Front-end: reference/specs/12-frontend.md
+          - 13 CLI and config: reference/specs/13-cli-config.md
+          - 14 Stack moves: reference/specs/14-stack-moves.md
+          - 15 Secrets: reference/specs/15-secrets.md
+          - 16 Remote values: reference/specs/16-remote-values.md
+          - 17 Reconciler: reference/specs/17-reconciler.md
+  - Project:
+      - project/index.md
+      - Architecture: project/architecture.md
+      - Roadmap: project/roadmap.md
+      - Contributing: project/contributing.md
+      - License: project/license.md

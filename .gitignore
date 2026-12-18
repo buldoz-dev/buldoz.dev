@@ -1,0 +1,4 @@
+/site/
+/.sources/
+/.venv/
+__pycache__/
