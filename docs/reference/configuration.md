@@ -191,6 +191,7 @@ path = "/run/ci/apply-creds.json"
 | `BULDOZ_CONFIG_<KEY>` | a config value |
 | `BULDOZ_PASSPHRASE` | the passphrase of the store keys |
 | `BULDOZ_PLAIN_OVERLAYS` | directories holding plain Terraform provider overlays (`<kind>.json`) |
+| `BULDOZ_SCHEMA_CACHE` | Terraform provider schema cache directory (default `~/.cache/buldoz/schemas`) |
 | `BULDOZ_SYNTH_TRACEBACK=1` | full Python tracebacks on synth errors |
 | `BULDOZ_SYNTH_KEEP_TMP=1` | keep synth's temporary directory |
 | `BULDOZ_PERF=<file>` | write timing spans of the run to a file |
