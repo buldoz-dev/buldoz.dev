@@ -28,8 +28,9 @@ What Buldoz does when you run `bdz plan` and `bdz apply`, and why.
    under a lease, writing a [journal](state.md#journal-and-recover) entry
    before every call so a crash can be recovered.
 
-`bdz plan` writes nothing to the state; only `apply`, `refresh`, `recover`
-and the `state` commands do.
+`bdz plan` writes nothing to the state (on a new local store, it may create
+the [store keys](secrets.md#keys) its plan file needs); only `apply`,
+`refresh`, `recover` and the `state` commands do.
 
 ## The pages
 

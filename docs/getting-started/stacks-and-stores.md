@@ -79,9 +79,13 @@ Create the keys when you create the store:
 
 ```sh
 export BULDOZ_PASSPHRASE=...           # key-encryption passphrase (argon2id)
-bdz state init --kek passphrase        # store + HMAC key wrapped by the passphrase
-bdz state keys init                    # this stack's data key
+bdz state init --kek passphrase        # store, HMAC key and this stack's data key
+bdz state keys init -s other-stack     # another stack's data key
 ```
+
+On a local store, the first `bdz plan` that needs the keys creates them
+(passphrase from `BULDOZ_PASSPHRASE`, or typed twice), and `state init
+--kek passphrase` adds them to a store created without.
 
 From the CLI, the passphrase is the only key-encryption key so far; KMS
 keys are specified (`[store] keks`) but not wired to `state init` yet.

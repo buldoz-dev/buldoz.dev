@@ -18,7 +18,7 @@ test covers it.
 
 | Package | |
 |---|---|
-| `buldoz-engine` | synth host, lock file, resolver, planner, observation, executor, recover, rebuild, the CLI |
+| `buldoz-engine` | synth host, lock file, resolver, planner, observation, executor, recover, rebuild, the CLI, the reconciler (preview) |
 | `buldoz-store` | the state store interface, SQLite and S3 implementations |
 | `buldoz-registry` | the registry build tool: layers, overrides, provenance, CloudFormation import |
 | `buldoz-fake` | the fake cloud daemon and the fake provider |

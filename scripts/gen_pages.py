@@ -117,6 +117,7 @@ CURATED: dict[tuple[str, str], str] = {
                            "is older than `max_age`; `full`: read every resource; `none`: cache only "
                            "(refused with `--strict`)",
     ("apply", "--refresh"): "as for `plan` (only when no plan file is given)",
+    ("destroy", "--refresh"): "as for `plan`",
     ("apply", "--expect-hash"): "apply only if the plan's hash is HASH (pins the plan a reviewer approved)",
     ("refresh", "--target"): "address prefix (repeatable)",
     ("show", "what"): "a plan file, or the address of a resource of the stack",
@@ -125,8 +126,9 @@ CURATED: dict[tuple[str, str], str] = {
     ("state init", "--store-id"): "reuse the id of a lost store (the `buldoz:managed-by` tag of its objects: 26 "
                                   "characters `a-z`, `2-7`), so `state rebuild` finds them",
     ("state init", "--shards"): "number of resource shards (S3 stores only)",
-    ("state init", "--kek"): "key-encryption key; from the CLI only `passphrase` so far (read from "
-                             "`BULDOZ_PASSPHRASE`): the store's HMAC key is created, wrapped by it",
+    ("state init", "--kek"): "key-encryption key; from the CLI only `passphrase` so far (`BULDOZ_PASSPHRASE`, "
+                             "else typed twice): the store's HMAC key and the project's stack data key are "
+                             "created, wrapped by it; on an existing store without keys, adds them",
     ("state init", "--encryption"): "`fields`: sensitive fields encrypted; `full`: whole rows sealed "
                                     "(with `--kek`)",
     ("state init", "--hmac-key"): "not supported yet: the store creates its own HMAC key",
@@ -147,6 +149,9 @@ CURATED: dict[tuple[str, str], str] = {
     ("state release", "address"): "resource address",
     ("state forget", "address"): "resource address",
     ("lock refresh", "--kind"): "only the entries of this kind (`lookup:…`, `inventory:…`, `data:…`)",
+    ("reconcile enroll", "--lock"): "`repo`: the committed `buldoz.lock`, strict; `managed` is refused until M6.5",
+    ("reconcile enroll", "--trust-domain"): "stacks sharing committers and credentials (recorded; isolation "
+                                            "comes with the managed runtime)",
     ("registry upgrade", "ns"): "registry namespace (a `[registries]` key)",
     ("registry upgrade", "version"): "version to write into `buldoz.toml` first; without it, the current "
                                      "bundle is pinned again in `buldoz.lock`",
@@ -236,7 +241,8 @@ def _describe(command: str, action: argparse.Action) -> str:
     extras = []
     if action.choices:
         extras.append("one of " + ", ".join(f"`{c}`" for c in action.choices))
-    if action.default not in (None, False, argparse.SUPPRESS) and not isinstance(action.default, list):
+    if action.default not in (None, False, argparse.SUPPRESS) and not isinstance(action.default, list) \
+            and f"(default {action.default})" not in text:  # the help text already says it
         extras.append(f"default `{action.default}`")
     if isinstance(action, argparse._AppendAction) and "repeatable" not in text:  # noqa: SLF001
         extras.append("repeatable")
@@ -405,6 +411,11 @@ def aws_types_page() -> None:
         section += ["Properties: " + (", ".join(settable) or "none") + ".", ""]
         if attributes:
             section += ["Read-only attributes: " + ", ".join(attributes) + ".", ""]
+        # writable upstream properties the mapping leaves out (the build's report, the type's notes at synth)
+        unserved = (report.get("unserved") or {}).get(type_name) or []
+        if unserved:
+            section += ["Not served by the native mapping: "
+                        + ", ".join(f"`{naming.property_name(paths.snake_case(p))}`" for p in unserved) + ".", ""]
         sections.append("\n".join(section))
 
     skipped = report.get("skipped") or {}
@@ -439,7 +450,8 @@ stubs` writes typed stubs with every property of the types you use.
 Below, per type: the settable properties the native mapping serves
 (`create-only`: changing it replaces the resource; `write-only`: sent, never
 read back, kept as an HMAC; `autonamed`: generated from the address when not
-set) and the read-only attributes.
+set), the read-only attributes, and the CloudFormation properties the
+mapping does not serve (setting one fails at synth, naming them).
 
 {chr(10).join(sections)}
 

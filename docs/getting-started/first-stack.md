@@ -94,19 +94,35 @@ $ bdz plan
 Stack hello-dev
   + create          base  (fake:Tagged)
       reason: new resource
+      name: "base-22itrm3"
+      size: 1
+      tags.stage: "dev"
   + create          net/link  (fake:Named)
       reason: new resource
-  1 value(s) known only after apply
-  export base_id: added
-  export base_name: added
+      name: "link-1"
+      target: (known after apply: base.arn)
+  1 value(s) known only after apply:
+    base.arn → net/link.target
+  export base_id: added = (known after apply: base.id)
+  export base_name: added = base-22itrm3
 Plan: 2 create, 2 export changes.
-Plan hash: sha256:172839dd9240a77d802db9e4884835a3c4258d9f6fdfc8c843cdc84579b099f0
-Plan file: /home/you/hello/.buldoz/plans/hello-dev.172839dd9240.bdz-plan
+Plan hash: sha256:27f7a9b156e743ecfd3442e22dea273c0092efc54090738ea63a145084db9b4c
+Plan file: /home/you/hello/.buldoz/plans/hello-dev.27f7a9b156e7.bdz-plan
 ```
 
 `bdz plan` runs your program, observes the cloud and computes the changes.
 It writes nothing to the state; it writes a **plan file**, which
-`bdz apply <file>` would apply exactly. Here, plan and apply in one go:
+`bdz apply <file>` would apply exactly.
+
+- A create lists the inputs it sends, spelled as in the program
+  (`tags.stage`). The ownership tags Buldoz adds are not shown, secrets show
+  as `(sensitive)`, and a long list is folded after 12 lines (`bdz plan -v`
+  shows all).
+- `base-22itrm3` is the autoname, already known. The ARN is not: it is
+  named, with where it goes (`base.arn → net/link.target`).
+- Exports show their value when the plan knows it.
+
+Here, plan and apply in one go:
 
 ```console
 $ bdz apply --yes
@@ -114,14 +130,19 @@ Stack hello-dev
   + create          base  (fake:Tagged)
   …
 Plan: 2 create, 2 export changes.
-Plan hash: sha256:12438c1e4ea183420583c9132ac941580c5e9f3ef8758f015c08fa2144e1917a
-  done      create base
-  done      create net/link
+Plan hash: sha256:9f4134b2d60a4d160855474ac3c6ca0c11242b014638d32f650e781e0ea064e6
+  done      create base (44 ms)
+  done      create net/link (8 ms)
 Exports written: base_id (added), base_name (added).
+Outputs:
+  base_id = tagged-00000001
+  base_name = base-22itrm3
 Apply finished.
 ```
 
-Without `--yes`, `bdz apply` shows the plan and asks you to type `yes`.
+Without `--yes`, `bdz apply` shows the plan and asks you to type `yes`. Each
+action prints one line as it ends, with its duration; the apply ends with
+the stack's outputs.
 
 ```console
 $ bdz plan
@@ -130,13 +151,12 @@ No changes.
 …
 $ bdz output
   base_id = tagged-00000001
-  base_name = base-srtfzsy
+  base_name = base-22itrm3
 $ bdz state list
   base                                     live      fake:Tagged  fake/fake/000000000001/eu-west-3/fake:Tagged/{"Id":"tagged-00000001"}
   net/link                                 live      fake:Named  fake/fake/000000000001/-/fake:Named/{"Name":"link-1"}
 ```
-
-`base-srtfzsy` is the autoname. `bdz show base` prints the resource's
+`bdz show base` prints the resource's
 state: what Buldoz applied, what it observed, and where in the program it
 was declared.
 
@@ -149,8 +169,9 @@ $ bdz plan -c size=3
 Stack hello-dev
   ~ update          base  (fake:Tagged)
       reason: config change
-      Size: 1 → 3
+      size: 1 → 3
 Plan: 1 update.
+…
 ```
 
 `-c` holds for that command only. To keep the change, put it in
@@ -159,7 +180,10 @@ Plan: 1 update.
 ```console
 $ bdz apply --yes
 …
-  done      update base
+  done      update base (5 ms)
+Outputs:
+  base_id = tagged-00000001
+  base_name = base-22itrm3
 Apply finished.
 $ bdz plan --detailed-exitcode
 Stack hello-dev
@@ -190,9 +214,10 @@ $ bdz plan
 Stack hello-dev
   ~ revert          base  (fake:Tagged)
       reason: drift
-      Size: 3 → 3 (observed 7) [drift]
+      size: 3 → 3 (observed 7) [drift]
   strict: drift: base drifted
 Plan: 1 revert.
+…
 ```
 
 The program says 3, Buldoz last applied 3, the cloud says 7: that is
@@ -207,7 +232,7 @@ $ echo $?
 3
 ```
 
-`bdz apply --yes` reverts it (`done      revert base`). A change made outside
+`bdz apply --yes` reverts it (`done      revert base (6 ms)`). A change made outside
 to a field Buldoz never set would not be touched: see
 [Three-way diff and drift](../concepts/drift.md).
 
@@ -225,7 +250,7 @@ with FakeCloudClient("/tmp/fake-cloud.sock") as cloud:
         print(tag["Key"], "=", tag["Value"])
 EOF
 buldoz:address = base
-buldoz:managed-by = b2okmile2zcxuu7zk5czf2h4me
+buldoz:managed-by = ybm3cjuzeohdackgoznsldtbo4
 buldoz:stack = hello-dev
 stage = dev
 ```
@@ -235,16 +260,17 @@ store with the same id, and rebuild:
 
 ```console
 $ rm -rf .buldoz
-$ bdz state init --store-id b2okmile2zcxuu7zk5czf2h4me
-Store initialized: sqlite:/home/you/hello/.buldoz/state.db (store id b2okmile2zcxuu7zk5czf2h4me)
+$ bdz state init --store-id ybm3cjuzeohdackgoznsldtbo4
+Store initialized: sqlite:/home/you/hello/.buldoz/state.db (store id ybm3cjuzeohdackgoznsldtbo4)
 $ bdz state rebuild
 Rebuild rebuilt: 2 row(s) written, 0 kept, 0 conflict(s), 0 vanished
 Exports not restored by rebuild: base_id (added), base_name (added). The next `bdz apply` writes them (`bdz plan` lists them as export changes).
 $ bdz plan
 Stack hello-dev
-  export base_id: added
-  export base_name: added
+  export base_id: added = tagged-00000001
+  export base_name: added = base-22itrm3
 Plan: 0 resource changes, 2 export changes.
+…
 ```
 
 Both resources are back, nothing to recreate. Exports are never restored by
@@ -254,18 +280,27 @@ them again.
 ## 7. Clean up
 
 ```console
-$ bdz apply --destroy --yes
+$ bdz destroy --yes
 Stack hello-dev
   - delete          base  (fake:Tagged)
-      reason: removed from the program
+      reason: destroy
   - delete          net/link  (fake:Named)
-      reason: removed from the program
+      reason: destroy
   export base_id: removed
   export base_name: removed
 Plan: 2 delete, 2 export changes.
-…
+Plan hash: sha256:c5b1761061872126d54d5b72dfb5fbfed472a7c4dfd162e0061a1d392f070240
+  done      delete net/link (4 ms)
+  done      delete base (19 ms)
+Exports written: base_id (removed), base_name (removed).
 Apply finished.
 $ kill %1        # the fake cloud
 ```
+
+`bdz destroy` plans the deletion of every resource of the stack (`--target`
+narrows it) and asks before applying, like `bdz apply --destroy`, which
+still exists. If the program no longer runs, an interactive `bdz destroy`
+says why and offers to destroy from the stack's state instead;
+`--from-state` does that directly, and is required with `--yes`.
 
 Next: [deploy the same way to AWS](aws.md).

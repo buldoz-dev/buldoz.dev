@@ -34,7 +34,7 @@ $ bdz plan -c visibility_timeout=120
 Stack minimal-dev
   ~ update          jobs  (aws:AWS::SQS::Queue)
       reason: config change
-      VisibilityTimeout: 60 → 120
+      visibility_timeout: 60 → 120
 Plan: 1 update.
 ```
 

@@ -24,13 +24,15 @@ fn = aws.lambda_.Function(...)            # `lambda` is a keyword: `lambda_`
 | `queue.url` | `queue.queue_url` (or `queue.id`) |
 | `s3.BucketV2(bucket=)` | `s3.Bucket(bucket_name=)` |
 | `ec2.SecurityGroup(description=, ingress=[...])` | `group_description=`; rules are `ec2.SecurityGroupIngress` resources (`group_id=sg.id`, `ip_protocol=`, `cidr_ip=`) |
-| `iam.Role(assume_role_policy=json.dumps(doc), managed_policy_arns=[...])` | `assume_role_policy_document=doc` (a dict); attach with `iam.ManagedPolicy(roles=[role.role_name], policy_document=...)` |
-| `lambda_.Function(code=pulumi.FileArchive(...))` | `code={"zip_file": source}` (inline source); no VPC config yet |
+| `iam.Role(assume_role_policy=json.dumps(doc), managed_policy_arns=[...], inline_policies=[...])` | `assume_role_policy_document=doc` (a dict), `managed_policy_arns=[...]`, `policies=[{"policy_name": ..., "policy_document": ...}]` |
+| `lambda_.Function(code=pulumi.FileArchive(...))` | `code={"zip_file": source}` (inline source); `vpc_config={"subnet_ids": [...], "security_group_ids": [...]}` |
 | `fn.name`, `role.name` | `fn.function_name`, `role.role_name` |
 | `ec2.Vpc` | `ec2.VPC` (`Vpc` works too) |
 
-Wrong names fail at synth, all at once, each with a "did you mean". Run
-`bdz sdk stubs` and a type checker to see them in your editor.
+Wrong names fail at synth, all at once, each with a "did you mean"; a
+Pulumi-classic or Terraform name gets the exact one (`did you mean
+'message_retention_period'? (Pulumi-classic name)`). Run `bdz sdk stubs`
+and a type checker to see them in your editor.
 
 - `resource.id` is the primary identifier (bucket name, queue URL,
   `vpc-…`), as in Pulumi; other attributes are snake_case `Output`s.
@@ -83,7 +85,7 @@ Wrong names fail at synth, all at once, each with a "did you mean". Run
 |---|---|
 | `pulumi preview` | `bdz plan` (writes a plan file; `bdz apply <file>` applies exactly that) |
 | `pulumi up` | `bdz apply` (plan, confirm, apply; `--yes` skips the question) |
-| `pulumi destroy` | `bdz apply --destroy` (or remove the resources from the program) |
+| `pulumi destroy` | `bdz destroy` (`bdz apply --destroy` works too) |
 | `pulumi stack output` | `bdz output` |
 | `pulumi refresh` | `bdz refresh` (plans observe anyway) |
 | `pulumi stack init` | none: the stack is named in `buldoz.toml` (`stack = "app-{stage}"`) |
@@ -91,9 +93,10 @@ Wrong names fail at synth, all at once, each with a "did you mean". Run
 | `pulumi state delete` | `bdz state forget` |
 
 A program with a Lambda function (inline code is write-only) or a secret
-needs [store keys](../concepts/secrets.md#keys) before its first plan
-file: `BULDOZ_PASSPHRASE=… bdz state init --kek passphrase`, then
-`bdz state keys init`.
+needs [store keys](../concepts/secrets.md#keys) for its plan files. On a
+new local store, the first `bdz plan` creates them, with
+`BULDOZ_PASSPHRASE` or a passphrase typed twice; elsewhere,
+`BULDOZ_PASSPHRASE=… bdz state init --kek passphrase`.
 
 Source: [pulumi-differences.md](https://github.com/buldoz-dev/buldoz-python/blob/main/docs/pulumi-differences.md)
 in buldoz-python, and [12 Front-end § B9](../reference/specs/12-frontend.md#b9-differences-from-pulumi).

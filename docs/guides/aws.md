@@ -36,17 +36,32 @@ goes through Cloud Control. Native types:
 
 A native mapping serves a subset of the type's properties, chosen and
 tested one by one. Setting another one fails at synth, naming what is
-served:
+served, and the type's notes list what is not:
 
 ```text
-aws:AWS::IAM::Role has no property 'managed_policy_arns'
-  properties: assume_role_policy_document, description, max_session_duration, path, permissions_boundary, role_name, tags
-  type notes: M2 slice: inline Policies and ManagedPolicyArns are not served yet (docs/plan/m2-aws.md).
+error: main.py:3: aws:AWS::Lambda::Function has no property 'layers'
+    aws.lambda_.Function("fn", runtime="python3.12", handler="i.h", role="arn:aws:iam::000000000000:role/r", code={"zip_file": "x"}, layers=["a"])
+  properties: architectures, code, description, environment, function_name, handler, memory_size, reserved_concurrent_executions, role, runtime, tags, timeout, vpc_config
+  type notes: Native mapping (docs/plan/m2-lambda.md): … Not served by the native mapping: accelerator_config, capacity_provider_config, code_signing_config_arn, dead_letter_config, durable_config, ephemeral_storage, file_system_configs, function_scaling_config, image_config, kms_key_arn, layers, logging_config, package_type, publish_to_latest_published, recursive_loop, runtime_config, runtime_management_config, snap_start, tenancy_config, tracing_config.
 ```
 
-The usual workarounds: attach policies with `iam.ManagedPolicy(roles=[...])`;
-security group rules as `ec2.SecurityGroupIngress` resources; Lambda
-functions outside a VPC.
+Lambda `vpc_config` and IAM Role `managed_policy_arns` and `policies`
+(inline) are served. Left out by design: a security group's inline
+`security_group_ingress` / `security_group_egress` (rules are
+`ec2.SecurityGroupIngress` resources) and a secret's `secret_string` (the
+value never enters the IR, plan or state).
+
+### Names from Pulumi and Terraform
+
+A Pulumi-classic or Terraform property name is recognized and points to
+Buldoz's:
+
+```text
+error: main.py:3: aws:AWS::SQS::Queue has no property 'message_retention_seconds'; did you mean 'message_retention_period'? (Pulumi-classic name)
+```
+
+The registry also carries CloudFormation's descriptions, of types and
+properties; `bdz sdk stubs` puts each type's in its class docstring.
 
 ### Types left out
 

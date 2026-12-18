@@ -104,6 +104,7 @@ nav:
       - AWS provider: guides/aws.md
       - Terraform providers: guides/terraform-providers.md
       - CI/CD: guides/ci.md
+      - Continuous reconciliation: guides/reconcile.md
   - Reference:
       - reference/index.md
       - CLI: reference/cli.md
@@ -128,6 +129,7 @@ nav:
           - 15 Secrets: reference/specs/15-secrets.md
           - 16 Remote values: reference/specs/16-remote-values.md
           - 17 Reconciler: reference/specs/17-reconciler.md
+          - 18 Permissions: reference/specs/18-permissions.md
   - Project:
       - project/index.md
       - Architecture: project/architecture.md

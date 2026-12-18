@@ -51,6 +51,9 @@ timeout = "PT2M"
 [credentials.default]
 source = "ambient"
 
+[reconcile]                       # read by the reconciler (preview)
+resync = "PT1H"
+
 [env.prod]                        # selected with -e prod or BULDOZ_ENV=prod
 config = { stage = "prod", memory_size = 1024 }
 store = { url = "s3://acme-buldoz-state/shop?region=eu-west-3" }
@@ -165,6 +168,19 @@ or any phase. Provider ids: `aws.default`, `aws.<name>`. Phases:
 
 See [credentials per phase](../concepts/providers.md#credentials-per-phase).
 
+## `[reconcile]`
+
+Read by the [reconciler](../guides/reconcile.md) (preview), from the
+revision it reconciles; other commands ignore it.
+
+| Key | Default | |
+|---|---|---|
+| `resync` | `PT1H` | periodic iteration |
+| `full_resync` | `PT24H` | an iteration refreshes `full` when the last full refresh is older |
+| `sync`, `prune`, `self_heal`, `gate` | `auto`, `true`, `true`, none | policy, planned (M6.2): any other value stops the iteration in `Error` |
+
+Unknown keys stop the iteration too.
+
 ## `[env.<name>]`
 
 An overlay on everything above, selected with `-e <name>` or
@@ -191,6 +207,7 @@ path = "/run/ci/apply-creds.json"
 | `BULDOZ_CONFIG_<KEY>` | a config value |
 | `BULDOZ_PASSPHRASE` | the passphrase of the store keys |
 | `BULDOZ_PLAIN_OVERLAYS` | directories holding plain Terraform provider overlays (`<kind>.json`) |
+| `BULDOZ_SCHEMA_CACHE` | Terraform provider schema cache directory (default `~/.cache/buldoz/schemas`) |
 | `BULDOZ_SYNTH_TRACEBACK=1` | full Python tracebacks on synth errors |
 | `BULDOZ_SYNTH_KEEP_TMP=1` | keep synth's temporary directory |
 | `BULDOZ_PERF=<file>` | write timing spans of the run to a file |
