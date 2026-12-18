@@ -22,7 +22,7 @@ export("cidr", vpc.cidr_block)
     ```console
     $ bdz output
       base_id = tagged-00000001
-      base_name = base-srtfzsy
+      base_name = base-22itrm3
     ```
 
 - Export changes are changes: a plan whose only change is an export is not

@@ -67,7 +67,7 @@ jobs:
           (cd ../buldoz-aws && uv sync && uv run python -m buldoz_aws.registry.build)
           echo "$PWD/../buldoz-aws/.venv/bin" >> "$GITHUB_PATH"
         env:
-          BULDOZ_AWS_REV: 12b8415746759f55897ba9a5f728e2682228060f   # the provider commit you pin
+          BULDOZ_AWS_REV: 93f7c321101ba214aac2a5e0d37424ea6fee320a   # the provider commit you pin
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ github.event_name == 'push' && vars.APPLY_ROLE || vars.PLAN_ROLE }}

@@ -240,8 +240,36 @@ aws.s3.Bucket("logs", opts=ResourceOptions(provider=paris))
 ## Logging
 
 ```python
-buldoz.log.info(f"orders in {vpc_id}")       # also debug, warn, error
+buldoz.log.info(f"stage {config.require('stage')}")   # also debug, warn, error
+buldoz.log.warn("no alarm configured")
 ```
+
+Every command that runs the program shows what it logged and printed, on
+stderr, as `synth:` lines (`debug` only with `-v`):
+
+```console
+$ bdz plan
+synth: stage dev
+synth: warning: no alarm configured
+Stack hello-dev
+…
+```
+
+A program that raises fails the command with its own message, after what
+it printed:
+
+```console
+$ bdz plan
+error: Traceback (program frames only; BULDOZ_SYNTH_TRACEBACK=1 for all):
+  File "main.py", line 15, in <module>
+    raise ValueError("no subnet for stage dev")
+ValueError: no subnet for stage dev
+$ echo $?
+1
+```
+
+A resource's attributes are not values yet when the program runs: log
+config and literals, not `bucket.arn`.
 
 ## Editor support
 

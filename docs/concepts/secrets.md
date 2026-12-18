@@ -91,23 +91,35 @@ Encrypted fields need **store keys**: one data key per stack and a
 store-wide HMAC key, kept in the store **wrapped** by a key-encryption key
 (KEK). Today the KEK available from the CLI is a **passphrase**:
 
-```sh
-export BULDOZ_PASSPHRASE='…'           # from your password manager or CI secret
-bdz state init --kek passphrase        # new store; its HMAC key wrapped by the passphrase
-bdz state keys init                    # this stack's data key (once per stack)
-```
-
 ```console
+$ export BULDOZ_PASSPHRASE='…'         # from your password manager or CI secret
+$ bdz state init --kek passphrase
+Store initialized: sqlite:/home/you/hello/.buldoz/state.db (store id yejlf23iacel3l6d4j6bugntym)
 $ bdz state keys list
 mode: fields
-  created_at=…  kek=passphrase:argon2id:2Q1ZciuBP6EnAjUqJlnPAQ==  key_id=hello-dev-key-1  stack=hello-dev  status=active
-  created_at=…  kek=passphrase:argon2id:2Q1ZciuBP6EnAjUqJlnPAQ==  key_id=hmac-key-1  location=meta  status=active
+  created_at=…  kek=passphrase:argon2id:/A64mvdQZSbQ3KyoqdMHlQ==  key_id=hello-dev-key-1  stack=hello-dev  status=active
+  created_at=…  kek=passphrase:argon2id:/A64mvdQZSbQ3KyoqdMHlQ==  key_id=hmac-key-1  location=meta  status=active
 ```
 
+`state init --kek passphrase` creates the store's HMAC key and the
+project's stack data key; another stack of the store gets its own with
+`bdz state keys init -s <stack>`. You rarely need to run it first:
+
+- on a new local store, the first `bdz plan` that must seal a value creates
+  the same keys, with `BULDOZ_PASSPHRASE` or a passphrase typed twice
+  ([Deploy to AWS](../getting-started/aws.md#secrets-and-lambda-code-need-store-keys));
+- on a store that exists without keys, `state init --kek passphrase` adds
+  them:
+
+    ```console
+    $ bdz state init --kek passphrase
+    Store keys added to sqlite:/home/you/hello/.buldoz/state.db (store id e3svsmmwdwcjc46rn5bwnm2viy, passphrase KEK, mode fields). Values compared through their HMAC (secrets, write-only and sensitive values) show as changed once: the next apply sends them again, same values.
+    ```
+
 The passphrase itself is never stored (the `kek` value is its argon2id
-salt). Every later command that needs them (plan files with sealed values, apply,
-`bdz output --reveal`, `bdz state show --reveal`) reads
-`BULDOZ_PASSPHRASE`.
+salt). Every later command that needs the keys (plan files with sealed
+values, apply, `bdz output --reveal`, `bdz state show --reveal`) reads
+`BULDOZ_PASSPHRASE`, or asks for it on a terminal.
 
 | Command | Does |
 |---|---|
@@ -130,8 +142,9 @@ HMACed with a random per-store key kept in the store, and generated secrets
 are only kept through a sink. Two limits:
 
 - a plan that must carry a secret-derived value to the apply cannot be
-  written to a file (`planfile.sensitive_literal`); `bdz apply --yes`
-  (plan and apply in one process) still works;
+  written to a file (`planfile.sensitive_literal`; on a new local store
+  the plan creates the keys instead); `bdz apply --yes` (plan and apply in
+  one process) still works;
 - anyone who can read the store can test guesses against the HMACs.
 
 Set up keys before using a shared store.

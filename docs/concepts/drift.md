@@ -30,7 +30,7 @@ $ bdz plan
 Stack hello-dev
   ~ revert          base  (fake:Tagged)
       reason: drift
-      Size: 3 → 3 (observed 7) [drift]
+      size: 3 → 3 (observed 7) [drift]
   strict: drift: base drifted
 Plan: 1 revert.
 ```
