@@ -71,6 +71,12 @@ the state. A create that could not be found by any means is abandoned
 **with an orphan-suspect report**: unowned objects of that type created in
 the same time window are listed, never deleted automatically.
 
+When a create failed in a way that may have left an object behind, on a
+type where nothing could find it again (no client token, natural key or
+derived identity, its tags not written), the apply does not retry it: the
+plan marks the resource **possible orphan** until `bdz recover` has listed
+the suspects for a person to check; the next plan creates it.
+
 `bdz apply` recovers the stack before doing anything else. `bdz plan`
 writes nothing, so it does not recover: it lists the resources blocked by
 an unfinished operation and tells you to run `bdz recover` (or apply).

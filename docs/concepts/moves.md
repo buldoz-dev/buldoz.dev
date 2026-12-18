@@ -22,6 +22,7 @@ Stack old
       reason: alias of old/queue
       from: old/queue
 Plan: 1 move.
+…
 ```
 
 An alias string is the full previous address in the same stack. `Alias(name=,
@@ -49,8 +50,9 @@ Stack new
       from: old/jobs
   ~ update          jobs  (fake:Tagged)
       reason: config change
-      Size: 1 → 2
+      size: 1 → 2
 Plan: 1 move, 1 update.
+…
 ```
 
 The destination's diff is computed against the source row: the move, then
@@ -61,8 +63,10 @@ which CI applies the two stacks does not matter:
 
 ```python title="old/main.py (source)"
 import buldoz
+from buldoz.providers import fake
 
 buldoz.moved_out("jobs", to_stack="new")
+fake.Tagged("api", size=1)                # the rest of the stack
 ```
 
 ```console
@@ -71,10 +75,12 @@ Stack old
   … await_move      jobs  (fake:Tagged)
       reason: moving to stack new
 Plan: 1 await_move.
+…
 $ bdz plan          # after
 Stack old
   warning: move complete: jobs is now new/jobs; its moved_out can be removed
 No changes.
+…
 ```
 
 Without `moved_out`, the source plan sees a resource removed from the
@@ -115,6 +121,32 @@ previous_stacks = ["demo-{stage}"]   # every resource gets an alias to the same 
 
 A move takes the leases of both stacks and is journaled; a crash in the
 middle is finished or rolled back by `bdz recover` from the markers.
+
+## The old object was deleted outside
+
+There is nothing to move when the alias's source object is gone (deleted
+from the console, say). Within a stack, the plan creates the resource at
+its new address and releases the old row, never a delete:
+
+```console
+$ bdz plan
+Stack new
+  + create          redis  (fake:Tagged)
+      reason: alias source cache was deleted outside: created here, no move (14)
+      name: "redis-xwzrpdg"
+      size: 1
+  - release         cache  (fake:Tagged)
+      reason: deleted outside, alias of redis: no move, redis is created instead
+  strict: drift: cache was deleted outside
+Plan: 1 create, 1 release.
+…
+```
+
+The old row becomes a tombstone (`gone` in `bdz state list`).
+
+A source in another stack is not observed by the destination's plan: the
+move fails, `bdz recover` rolls it back, and the source stack's own plan
+reports the object deleted outside.
 
 There is no `bdz state move` command: moves are reviewed in plans.
 

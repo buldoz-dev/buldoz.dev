@@ -7,10 +7,10 @@ what it says, or less, never more.
 $ bdz plan
 …
 Plan: 2 create, 2 export changes.
-Plan hash: sha256:172839dd9240a77d802db9e4884835a3c4258d9f6fdfc8c843cdc84579b099f0
-Plan file: /home/you/hello/.buldoz/plans/hello-dev.172839dd9240.bdz-plan
-$ bdz show .buldoz/plans/hello-dev.172839dd9240.bdz-plan     # render it again
-$ bdz apply .buldoz/plans/hello-dev.172839dd9240.bdz-plan
+Plan hash: sha256:27f7a9b156e743ecfd3442e22dea273c0092efc54090738ea63a145084db9b4c
+Plan file: /home/you/hello/.buldoz/plans/hello-dev.27f7a9b156e7.bdz-plan
+$ bdz show .buldoz/plans/hello-dev.27f7a9b156e7.bdz-plan     # render it again
+$ bdz apply .buldoz/plans/hello-dev.27f7a9b156e7.bdz-plan
 ```
 
 ## The plan file
@@ -26,8 +26,8 @@ $ bdz apply .buldoz/plans/hello-dev.172839dd9240.bdz-plan
   plan a reviewer approved:
 
     ```sh
-    bdz apply hello-dev.172839dd9240.bdz-plan \
-        --expect-hash sha256:172839dd9240a77d802db9e4884835a3c4258d9f6fdfc8c843cdc84579b099f0
+    bdz apply hello-dev.27f7a9b156e7.bdz-plan \
+        --expect-hash sha256:27f7a9b156e743ecfd3442e22dea273c0092efc54090738ea63a145084db9b4c
     ```
 
 - **Authenticated**: next to the plan, `bdz plan` writes a `.auth` file,
@@ -72,10 +72,16 @@ applies it in the same process.
 Most values are known at plan time: autonames, ARNs and other identities are
 derived from the configuration. What remains (an id the cloud assigns to a
 resource created in this plan) is listed as **known only after apply**,
-with the worst it can cause:
+with where it goes:
 
 ```text
-  1 value(s) known only after apply
+  + create          net/link  (fake:Named)
+      reason: new resource
+      name: "link-1"
+      target: (known after apply: base.arn)
+  1 value(s) known only after apply:
+    base.arn → net/link.target
+  export base_id: added = (known after apply: base.id)
 ```
 
 If an unknown can force a replacement (it flows into a create-only
@@ -104,12 +110,19 @@ apply surprise.
 | `adopt` | take over an existing object ([ownership](ownership.md#adopting-existing-resources)) |
 | `move` | an [alias](moves.md): rewrite the markers and move the row, no create or delete |
 | `await_move` | source side of a move between stacks: no call, never a delete |
-| `release` | `retain_on_delete`: remove the markers, keep the object |
+| `release` | `retain_on_delete`: remove the markers, keep the object; an object already deleted outside leaves a `vanished` tombstone |
 | `resume` | finish the remaining steps of a partly applied resource |
 
 A plan with `--target PREFIX` covers only those addresses (and leaves the
-stack's exports untouched); `--destroy` plans as if the program declared
-nothing.
+stack's exports untouched); `bdz destroy` (or `plan`/`apply --destroy`)
+plans as if the program declared nothing, each delete with reason
+`destroy`.
+
+A resource with `retain_on_delete` whose parent is deleted (a child of the
+parent's collection, removed from the program with it) would stay under
+the parent and make its delete fail at every apply. The plan is refused,
+`plan.retained_child`, naming both: keep the parent, or drop
+`retain_on_delete` from the child for one apply.
 
 ## Exit codes
 
