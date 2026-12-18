@@ -4,6 +4,9 @@ hide:
   - navigation
 ---
 
+![Buldoz](assets/buldoz-logo.svg#only-light){ .bdz-hero }
+![Buldoz](assets/buldoz-logo-dark.svg#only-dark){ .bdz-hero }
+
 # Buldoz
 
 **Buldoz is an open-source infrastructure-as-code engine.** You describe
