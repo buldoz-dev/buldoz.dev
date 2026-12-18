@@ -1,49 +1,12 @@
-/* Buldoz palette (Material "custom" primary and accent), from the logo:
-   #141414 header with light text (--bdz-paper), #FFB800 (the blade) as accent. #FFB800 is
-   too light for text on white (1.7:1), so the light scheme's links use a
-   darker amber; the dark scheme uses the amber itself (9.4:1 on slate). */
+/* Buldoz palette: Material's amber header with dark text and deep-orange
+   accent (the site's first scheme), with the amber set to the logo's blade
+   colour (#FFB800) so the header, the logo and the favicon match. */
 :root > * {
-  /* the light colour of the dark logo variant (assets/buldoz-logo-dark.svg) */
-  --bdz-paper: #f5f5f5;
-  --md-primary-fg-color: #141414;
-  --md-primary-fg-color--light: #2b2b2b;
-  --md-primary-fg-color--dark: #000000;
-  --md-primary-bg-color: var(--bdz-paper);
-  --md-primary-bg-color--light: color-mix(in srgb, var(--bdz-paper) 70%, transparent);
-  --md-accent-fg-color: #6b4700; /* link hover, 8.6:1 on white */
-  --md-accent-fg-color--transparent: #ffb8001a;
-  --md-accent-bg-color: #ffffff;
-  --md-accent-bg-color--light: #ffffffb3;
-  --md-typeset-a-color: #8f5f00; /* 5.5:1 on white */
-}
-
-[data-md-color-scheme="slate"] {
-  --md-accent-fg-color: #ffd25e;
-  --md-accent-fg-color--transparent: #ffb8001a;
-  --md-accent-bg-color: #141414;
-  --md-accent-bg-color--light: #141414b3;
-  --md-typeset-a-color: #ffb800;
-}
-
-/* Buttons: the primary one in the logo's amber with dark text (10.6:1),
-   outlined ones in the link colour (hover and focus keep the accent fill). */
-.md-typeset .md-button--primary {
-  background-color: #ffb800;
-  border-color: #ffb800;
-  color: #141414;
-}
-
-.md-typeset .md-button:not(.md-button--primary, :hover, :focus) {
-  color: var(--md-typeset-a-color);
-}
-
-/* Search field on the dark header (Material's default darkens it). */
-.md-search__form {
-  background-color: color-mix(in srgb, var(--bdz-paper) 12%, transparent);
-}
-
-.md-search__form:hover {
-  background-color: color-mix(in srgb, var(--bdz-paper) 18%, transparent);
+  --md-primary-fg-color: #ffb800;
+  --md-primary-fg-color--light: #ffc933;
+  --md-primary-fg-color--dark: #e0a200;
+  --md-primary-bg-color: #141414;
+  --md-primary-bg-color--light: #141414b3;
 }
 
 /* The logo is a wide wordmark: a little taller than Material's icon size. */
