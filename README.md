@@ -28,6 +28,7 @@ build; `NO_MKDOCS_2_WARNING=1 DISABLE_MKDOCS_2_WARNING=true` silences it
 |---|---|
 | `docs/` | the written pages (Markdown); `docs/CNAME` is the custom domain |
 | `mkdocs.yml` | site configuration and navigation |
+| `overrides/` | theme overrides: the header logo (`.icons/buldoz/logo.svg`) and the apple-touch icon link (`main.html`); the palette is `docs/stylesheets/extra.css` |
 | `scripts/gen_pages.py` | generates pages at build time (mkdocs-gen-files): nothing it writes is committed |
 | `scripts/fetch-sources.sh` | checks the code repositories out at the revisions of `REVS` |
 | `REVS` | the pinned revision of each code repository |

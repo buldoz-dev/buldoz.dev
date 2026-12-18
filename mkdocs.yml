@@ -12,6 +12,8 @@ copyright: Buldoz is open source, Apache-2.0.
 
 theme:
   name: material
+  custom_dir: overrides
+  favicon: assets/favicon.svg
   features:
     - content.action.edit
     - content.code.copy
@@ -25,25 +27,33 @@ theme:
     - toc.follow
   palette:
     - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-auto
         name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: amber
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: amber
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to system preference
   icon:
+    # overrides/.icons/buldoz/logo.svg: the logo inlined, letters in
+    # currentColor (the header's text colour), blade in amber
+    logo: buldoz/logo
     repo: fontawesome/brands/github
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - search
