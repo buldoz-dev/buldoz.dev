@@ -1,6 +1,6 @@
 # The code repositories the generated pages are built from, at fixed revisions.
 # CI checks them out with scripts/fetch-sources.sh; bump a line to publish
 # newer content (buldoz-python: the commit the engine pins in BULDOZ_PYTHON_REV).
-buldoz 8104f8668f785d3743277abebbf6301c89ba1ce5
-buldoz-python 173eddce7a7456b5b64b802e36cf6e5eb16ee22a
-buldoz-aws 12b8415746759f55897ba9a5f728e2682228060f
+buldoz 5599c70d6f0675d338bbec14397dc41e19343baf
+buldoz-python 76b940089ae0aed5cdeacfd70f387551544c8e3f
+buldoz-aws 93f7c321101ba214aac2a5e0d37424ea6fee320a

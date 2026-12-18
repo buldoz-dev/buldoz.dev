@@ -128,6 +128,7 @@ nav:
           - 15 Secrets: reference/specs/15-secrets.md
           - 16 Remote values: reference/specs/16-remote-values.md
           - 17 Reconciler: reference/specs/17-reconciler.md
+          - 18 Permissions: reference/specs/18-permissions.md
   - Project:
       - project/index.md
       - Architecture: project/architecture.md
