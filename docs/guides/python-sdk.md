@@ -67,6 +67,47 @@ aws.s3.Bucket("uploads")        # bucket uploads-h6le5um
 Set the name yourself when it matters (`queue_name="orders"`); a fixed
 name means a replacement deletes first.
 
+## Compound properties
+
+A type like an S3 bucket carries compound settings: versioning, encryption
+(single nested objects), lifecycle rules, CORS rules (lists). Give them as
+nested constructor arguments, or through **generated methods** on the
+resource — both produce the same single IR node, so the plan, the diff and
+the state see one resource:
+
+```python
+site = aws.s3.Bucket("site", tags={"stage": stage})
+site.set_versioning(status="Enabled")
+site.add_lifecycle_rule(id="logs", status="Enabled", prefix="logs/", expiration_in_days=30)
+site.add_lifecycle_rule(id="uploads", status="Enabled",
+                        abort_incomplete_multipart_upload={"days_after_initiation": 2},
+                        noncurrent_version_expiration={"noncurrent_days": 7})
+site.add_cors_rule(allowed_methods=["GET", "HEAD"], allowed_origins=["https://example.com"], max_age=300)
+```
+
+- `set_<prop>(…)` fills a single nested object (`set_versioning`,
+  `set_encryption`, `set_public_access_block`), **once**: a second call, or
+  a call for a property the constructor was given, fails
+  (`fe.already_set`).
+- `add_<item>(…)` appends to a list (`add_lifecycle_rule`,
+  `add_cors_rule`), any number of times, from anywhere in the program — a
+  function or a component given the bucket can add its own rule. Items go
+  after the ones the constructor gave, in call order.
+- Values are checked at the call, like the same value given to the
+  constructor; no chaining (a method never returns the resource).
+- The return value is a **handle** on the property, not a resource: no
+  address, no `id`, not accepted by `depends_on`. Its parts are read like
+  outputs (`v = site.set_versioning(status="Enabled")`, then `v.status`).
+
+The methods come from the registry (each type's reference lists its
+properties); the names are the property's (`versioning`, `encryption`) or
+the list item's singular (`lifecycle_rule`, `cors_rule`). Terraform's split
+resources (`aws_s3_bucket_versioning`,
+`aws_s3_bucket_lifecycle_configuration`…) map to method calls on the one
+bucket.
+
+Specification: [12 Front-end § A9](../reference/specs/12-frontend.md#a9-compound-properties).
+
 ## Options
 
 ```python
