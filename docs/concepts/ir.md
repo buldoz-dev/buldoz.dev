@@ -66,7 +66,8 @@ Why it matters to you:
   resolved by the engine at apply time. `Output.apply` runs your function on
   values already known at plan time and traces it otherwise
   ([Python SDK](../guides/python-sdk.md#outputs)).
-- Other front-ends (TypeScript is the likely next one) produce the same IR;
+- Other front-ends produce the same IR
+  ([TypeScript](../guides/typescript-sdk.md), in preview, runs under Deno);
   stacks in different languages can read each other.
 
 Specification: [01 IR](../reference/specs/01-ir.md), and

@@ -26,6 +26,7 @@ fn = aws.lambda_.Function(...)            # `lambda` is a keyword: `lambda_`
 | `ec2.SecurityGroup(description=, ingress=[...])` | `group_description=`; rules are `ec2.SecurityGroupIngress` resources (`group_id=sg.id`, `ip_protocol=`, `cidr_ip=`) |
 | `iam.Role(assume_role_policy=json.dumps(doc), managed_policy_arns=[...], inline_policies=[...])` | `assume_role_policy_document=doc` (a dict), `managed_policy_arns=[...]`, `policies=[{"policy_name": ..., "policy_document": ...}]` |
 | `lambda_.Function(code=pulumi.FileArchive(...))` | `code={"zip_file": source}` (inline source); `vpc_config={"subnet_ids": [...], "security_group_ids": [...]}` |
+| `s3.BucketVersioningV2`, `BucketLifecycleConfigurationV2`, `BucketCorsConfigurationV2` (split resources) | one bucket: `versioning_configuration=` as an argument, or `bucket.set_versioning(…)`, `bucket.add_lifecycle_rule(…)`, `bucket.add_cors_rule(…)` ([compound properties](python-sdk.md#compound-properties)) |
 | `fn.name`, `role.name` | `fn.function_name`, `role.role_name` |
 | `ec2.Vpc` | `ec2.VPC` (`Vpc` works too) |
 

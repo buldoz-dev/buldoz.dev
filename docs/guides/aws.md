@@ -45,8 +45,13 @@ error: main.py:3: aws:AWS::Lambda::Function has no property 'layers'
   type notes: Native mapping (docs/plan/m2-lambda.md): … Not served by the native mapping: accelerator_config, capacity_provider_config, code_signing_config_arn, dead_letter_config, durable_config, ephemeral_storage, file_system_configs, function_scaling_config, image_config, kms_key_arn, layers, logging_config, package_type, publish_to_latest_published, recursive_loop, runtime_config, runtime_management_config, snap_start, tenancy_config, tracing_config.
 ```
 
-Lambda `vpc_config` and IAM Role `managed_policy_arns` and `policies`
-(inline) are served. Left out by design: a security group's inline
+Lambda `vpc_config`, IAM Role `managed_policy_arns` and `policies`
+(inline), and an S3 bucket's `versioning_configuration`,
+`lifecycle_configuration` and `cors_configuration` are served — the last
+three also through the generated
+[compound-property methods](python-sdk.md#compound-properties)
+(`bucket.set_versioning(…)`, `bucket.add_lifecycle_rule(…)`,
+`bucket.add_cors_rule(…)`). Left out by design: a security group's inline
 `security_group_ingress` / `security_group_egress` (rules are
 `ec2.SecurityGroupIngress` resources) and a secret's `secret_string` (the
 value never enters the IR, plan or state).
@@ -100,6 +105,11 @@ bdz whoami                       # the principal per phase, checked against aws:
 else the run stops before any call. The provider never accepts credentials
 as `aws.Provider(...)` arguments.
 
+The provider also answers `bdz permissions`: the IAM actions a stack or a
+plan needs, derived from the native mappings and AWS's own service
+authorization reference, rendered as IAM policies and checked with
+`SimulatePrincipalPolicy` ([permissions](permissions.md)).
+
 ## Several regions or accounts
 
 ```python
@@ -128,11 +138,16 @@ covers what it implements, not what AWS does.
 
 ## How it is tested
 
-- The provider's suite runs on Floci on every push: the provider contract
-  kit, the engine lifecycle per type (create, update, drift, delete,
-  rebuild), crash recovery, credentials, secrets, Cloud Control, and fault
-  injection through an HTTP proxy (throttling, timeouts, lost answers).
-- A nightly job runs the same suite on **real AWS**, in a dedicated
-  account, and cleans up by ownership tags. The infrastructure that runs it
-  is itself a Buldoz stack, applied every night by a CI job
-  ([test-infra](https://github.com/buldoz-dev/buldoz-aws/tree/main/test-infra)).
+- The provider's suite runs on Floci: the provider contract kit, the
+  engine lifecycle per type (create, update, drift, delete, rebuild), crash
+  recovery, credentials, secrets, Cloud Control, and fault injection
+  through an HTTP proxy (throttling, timeouts, lost answers). A pull
+  request runs it in full for the types it touches (plus a sentinel set
+  when shared code changes); a weekly job runs every type in full.
+- A nightly job runs the suite on **real AWS**, in a dedicated account,
+  and cleans up by ownership tags. The infrastructure that runs it is
+  itself a Buldoz stack, applied every night by a CI job
+  ([buldoz-testinfra](https://github.com/buldoz-dev/buldoz-testinfra)).
+- The registry's upstream inputs (the CloudFormation schema archive, AWS's
+  service authorization reference) are pinned by digest; a weekly job
+  fetches the current ones and reports what changed.

@@ -108,9 +108,11 @@ nav:
   - Guides:
       - guides/index.md
       - Python SDK: guides/python-sdk.md
+      - TypeScript SDK: guides/typescript-sdk.md
       - Coming from Pulumi: guides/from-pulumi.md
       - AWS provider: guides/aws.md
       - Terraform providers: guides/terraform-providers.md
+      - Permissions: guides/permissions.md
       - CI/CD: guides/ci.md
       - Continuous reconciliation: guides/reconcile.md
   - Reference:
@@ -138,6 +140,7 @@ nav:
           - 16 Remote values: reference/specs/16-remote-values.md
           - 17 Reconciler: reference/specs/17-reconciler.md
           - 18 Permissions: reference/specs/18-permissions.md
+          - 19 Project providers: reference/specs/19-project-providers.md
   - Project:
       - project/index.md
       - Architecture: project/architecture.md

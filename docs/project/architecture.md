@@ -6,7 +6,9 @@
 |---|---|---|
 | [buldoz](https://github.com/buldoz-dev/buldoz) | the engine and `bdz` CLI, the state stores, the registry build tool, the fake cloud and provider, the conformance suite, and the **contracts**: specs, JSON schemas, protos, test vectors | buldoz-python, at the commit in `BULDOZ_PYTHON_REV` |
 | [buldoz-python](https://github.com/buldoz-dev/buldoz-python) | the `buldoz` SDK (front-end and synth runtime), `buldoz-core` (canonical JSON, hashing, IR model, registry bundles), `buldoz-provider` (go-plugin, tfplugin5/6 and extension stubs, provider SDK, installer) | copies of the contracts (`CONTRACTS_REV`), never the engine |
-| [buldoz-aws](https://github.com/buldoz-dev/buldoz-aws) | the AWS provider (native mappings, Cloud Control tier), its registry sources and build, the fault-injection proxy, the AWS conformance suite, the real-AWS nightly infrastructure | the engine at `BULDOZ_REV` (and buldoz-python at that engine's pin) |
+| [buldoz-aws](https://github.com/buldoz-dev/buldoz-aws) | the AWS provider (native mappings, Cloud Control tier), its registry sources and build, the fault-injection proxy, the AWS conformance suite, the `tfaws` packaging of `hashicorp/aws` | the engine at `BULDOZ_REV` (and buldoz-python at that engine's pin) |
+| [buldoz-javascript](https://github.com/buldoz-dev/buldoz-javascript) | the TypeScript/JavaScript SDK (preview), run under Deno | copies of the contracts (`CONTRACTS_REV`) |
+| [buldoz-testinfra](https://github.com/buldoz-dev/buldoz-testinfra) | the real-AWS nightly's infrastructure: Buldoz stacks, applied nightly by CI | buldoz-aws |
 
 Contracts are canonical in the engine repository; language repositories
 carry byte-for-byte copies and the engine's suite checks them. The engine
@@ -40,8 +42,8 @@ test covers it.
 Each boundary has a spec: the IR (01), the synth RPC (06), the backend
 contract and wire protocol (05), the plan artifact (08), the state (03) and
 store (04). Anything on one side can be replaced if it honours its
-contract: a TypeScript front-end producing the same IR, a Terraform
-provider instead of a native one.
+contract: the [TypeScript front-end](../guides/typescript-sdk.md) producing
+the same IR, a Terraform provider instead of a native one.
 
 ## Providers
 

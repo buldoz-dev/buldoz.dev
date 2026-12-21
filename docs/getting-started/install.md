@@ -1,6 +1,7 @@
 # Install
 
-Buldoz is not on PyPI yet. You install it from its git repositories with
+Buldoz is not on PyPI yet (the `buldoz` name there is held by a
+placeholder). You install it from its git repositories with
 [uv](https://docs.astral.sh/uv/), which also fetches the Python it needs.
 
 **Requirements:** git, uv and Linux (what CI runs; other Unix systems are
@@ -68,6 +69,9 @@ bdz plan
 
 `uv run --project ~/buldoz-src/buldoz-aws bdz plan` works too, without
 activating anything.
+
+Programs can also be written in TypeScript or JavaScript (preview, run
+under Deno): see the [TypeScript SDK](../guides/typescript-sdk.md).
 
 !!! tip "Editor support"
     `bdz sdk stubs` writes typed stubs (`typings/`) for the registries your

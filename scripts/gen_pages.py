@@ -152,6 +152,10 @@ CURATED: dict[tuple[str, str], str] = {
     ("reconcile enroll", "--lock"): "`repo`: the committed `buldoz.lock`, strict; `managed` is refused until M6.5",
     ("reconcile enroll", "--trust-domain"): "stacks sharing committers and credentials (recorded; isolation "
                                             "comes with the managed runtime)",
+    ("permissions show", "--no-scope-tags"): "requirements without the ownership-tag conditions",
+    ("permissions policy", "--no-scope-tags"): "documents without the ownership-tag conditions",
+    ("permissions check", "--no-scope-tags"): "check without the ownership-tag conditions",
+    ("permissions check", "--format"): "`json`: the `permissions.check` event's document",
     ("registry upgrade", "ns"): "registry namespace (a `[registries]` key)",
     ("registry upgrade", "version"): "version to write into `buldoz.toml` first; without it, the current "
                                      "bundle is pinned again in `buldoz.lock`",
