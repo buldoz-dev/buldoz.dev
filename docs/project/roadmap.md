@@ -56,21 +56,43 @@ feed normalizers, registry hints and fake-provider behaviours.
   deleted parent refused, aliases of objects deleted outside, possible
   orphans named, foreign tags kept);
 - AWS: Lambda VPC configuration and IAM role policies (managed and inline)
-  served natively, Pulumi and Terraform property names recognized,
-  CloudFormation descriptions in the registry;
+  served natively, S3 lifecycle and CORS rules served natively, Pulumi and
+  Terraform property names recognized, CloudFormation descriptions in the
+  registry;
 - **M6.1**, the first step of the reconciler: enrollment, one iteration from
   the CLI, a local queue and scheduler, status records
-  ([guide](../guides/reconcile.md)).
+  ([guide](../guides/reconcile.md));
+- **compound properties** (12 § A9): generated `set_`/`add_` methods on
+  resources (`bucket.set_versioning(…)`, `bucket.add_lifecycle_rule(…)`),
+  folded into the resource's one IR node
+  ([Python SDK](../guides/python-sdk.md#compound-properties));
+- **M7.1–M7.4, permissions**: `bdz permissions show | policy | check`, the
+  permissions a stack or a plan needs per phase, rendered as IAM policies
+  and checked against an identity before apply (the pre-apply check is
+  opt-in) ([guide](../guides/permissions.md)). M7.5 (the real-AWS nightly
+  under generated documents) remains;
+- the **TypeScript front-end** in preview: the engine's Deno synth runtime,
+  a language-neutral front-end conformance suite (79 cases), and
+  [buldoz-javascript](https://github.com/buldoz-dev/buldoz-javascript)
+  passing all but the two JavaScript cannot express
+  ([guide](../guides/typescript-sdk.md));
+- `hashicorp/aws` through the plain path, on the Floci emulator: the
+  provider's recorded schema, a generated registry (1,640 types) with a
+  curated layer for the first seven, and a CI suite driving the engine
+  lifecycle through it ([Terraform providers](../guides/terraform-providers.md)).
 
 ## Next
 
 **M5: more providers.**
 
-- `hashicorp/aws` through the plain-provider path: measured; reads by id,
-  per-type list configuration and the schema cache done; the lock pins,
-  a generated registry layer and provider-side planning next
+- `hashicorp/aws` through the plain-provider path: works on the Floci
+  emulator (above); next, the real-AWS nightly beside the native provider,
+  provider-side planning for create-only attributes and defaults, and
+  curated overlays past the first seven types
   ([Terraform providers](../guides/terraform-providers.md));
-- Azure and GCP.
+- GCP and Azure native providers. The ground work is decided (one CI
+  identity per cloud, a bootstrap and test-infra per provider); no code
+  yet.
 
 **Gaps in what exists** (each is marked "planned" where these docs mention
 it):
@@ -93,11 +115,19 @@ it):
   `bdz approve`) in M6.2, long iterations that yield and resume, fan-out
   between stacks, health and failure budgets, then the managed runtime on
   AWS ([17 Reconciler](../reference/specs/17-reconciler.md)).
-- **M7: permissions**: `bdz permissions show | policy | check`, the
-  permissions a stack or a plan needs per phase, rendered as the
-  provider's native documents (IAM policies) and checked against an
-  identity before apply. Specified as a proposal
-  ([18 Permissions](../reference/specs/18-permissions.md)).
+- **Project providers** — a resource type written in the project's own
+  code, next to the program, run by the engine like any provider
+  (diffable, journaled, recovered), pinned by a code fingerprint; a
+  ready-made `Command` resource as the answer to provisioners and
+  `null_resource`. Designed, not built
+  ([19 Project providers](../reference/specs/19-project-providers.md)).
+- **Provider functions** — pure functions declared by providers
+  (`aws.fn.arn_parse`, Terraform providers' own functions) plus a small
+  built-in set (base64, hashes, CIDR math, `templatefile`), evaluated by
+  the engine at plan time. Designed, not built.
+- **Utility resources** replacing Terraform's `random`, `tls`, `time`,
+  `archive`…: generated secrets encrypted in state (`bdz:Password`,
+  `bdz:PrivateKey`), derived unique values, `lifecycle.rotate`,
+  content-addressed assets. Decided, not built.
 - A **Rust engine**, checked against the same conformance suite (the suite
   drives the engine from outside for that reason).
-- A **TypeScript** front-end (Deno), producing the same IR.

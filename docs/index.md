@@ -73,7 +73,14 @@ store is lost, `bdz state rebuild` reconstructs it from the cloud.
 the names you, and your coding assistant, already know, with CloudFormation
 property names in `snake_case`. Your program runs once, sandboxed, and
 produces a JSON intermediate representation; everything downstream reads
-that, never your code.
+that, never your code. A [TypeScript front-end](guides/typescript-sdk.md)
+(Deno) produces the same IR, in preview.
+
+**Permissions you can generate.** `bdz permissions policy` renders the
+permissions a stack — or one reviewed plan — needs, per phase, as IAM
+policies, without credentials or any cloud call; `bdz permissions check`
+and an opt-in pre-apply check tell you what the deploy role lacks before
+anything changes ([permissions](guides/permissions.md)).
 
 **Plans are contracts.** A plan is a hashed, self-sufficient file: apply
 executes it or less, never more, and refuses it once anything it relied on
@@ -86,16 +93,18 @@ providers can plug in ([status](guides/terraform-providers.md)).
 
 ## Status: pre-release
 
-Buldoz is young and not released yet: there are no packages on PyPI, you
+Buldoz is young and not released yet: there are no installable packages on
+PyPI (the `buldoz` name is held by a placeholder), you
 [install it from git](getting-started/install.md), and formats may still
 change. What works today:
 
 - the engine and the `bdz` CLI: plan, apply (with plan files), drift
   detection and revert, `--strict`, refresh, recover after a crash, state
   rebuild from cloud tags, secrets kept out of state and plans, values read
-  across stacks, moves between stacks;
+  across stacks, moves between stacks, `bdz permissions`;
 - state stores: SQLite (local) and S3;
-- the Python SDK, `buldoz`;
+- the Python SDK, `buldoz`, and the TypeScript SDK in
+  [preview](guides/typescript-sdk.md);
 - the native AWS provider, tested on every change against Floci (a local AWS
   emulator) and every night on a real AWS account;
 - a fake cloud and fake provider shipped with the engine, to try everything
